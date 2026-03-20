@@ -629,7 +629,7 @@ export default class IqiyiSource extends BaseSource {
    * @param {Array} curAnimes - 当前动漫列表
    * @returns {Promise<void>}
    */
-  async handleAnimes(sourceAnimes, queryTitle, curAnimes) {
+  async handleAnimes(sourceAnimes, queryTitle, curAnimes, detailStore = null) {
     const tmpAnimes = [];
 
     // 添加错误处理，确保sourceAnimes是数组
@@ -672,7 +672,7 @@ export default class IqiyiSource extends BaseSource {
             };
 
             tmpAnimes.push(transformedAnime);
-            addAnime({...transformedAnime, links: links});
+            addAnime({...transformedAnime, links: links}, detailStore);
 
             if (globals.animes.length > globals.MAX_ANIMES) {
               removeEarliestAnime();
@@ -870,11 +870,13 @@ export default class IqiyiSource extends BaseSource {
         const danmaku = extract(xml, "content");
         const showTime = extract(xml, "showTime");
         const color = extract(xml, "color");
+        const like = extract(xml, "likeCount");
 
         contents.push(...danmaku.map((content, i) => ({
           content,
           showTime: showTime[i],
           color: color[i],
+          like: parseInt(like[i]) || 0,
         })));
       }
 
@@ -900,6 +902,7 @@ export default class IqiyiSource extends BaseSource {
       content.color = parseInt(item["color"], 16);
       content.content = decodeHtmlEntities(item["content"]);
       content.size = 25;
+      content.like = item["like"];
       return content;
     });
   }
